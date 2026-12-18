@@ -28,18 +28,18 @@
       <mpirun mpilib="mpi-serial">
 	      <executable></executable>
       </mpirun>
+      <!-- No MPI binding: e3sm.exe inherits the CPU affinity of whatever launched
+           the container (taskset / Slurm / cgroup), so concurrent single-point
+           jobs on one node don't all stack on core 0. See cime_files/README.md. -->
       <mpirun mpilib="default">
 	      <executable>mpirun</executable>
 	      <arguments>
 	            <arg name="num_tasks"> -np {{ total_tasks }}</arg>
-	            <arg name="bind_to"> --bind-to core</arg>
-	            <arg name="map_by"> --map-by numa</arg>
+	            <arg name="bind_to"> --bind-to none</arg>
 	      </arguments>
       </mpirun>
       <module_system type="none"/>
       <environment_variables>
-        <env name="OMPI_MCA_hwloc_base_binding_policy">core</env>
-        <env name="OMPI_MCA_rmaps_base_mapping_policy">numa</env>
         <env name="HDF5_HOME">/usr</env>
         <env name="NETCDF_PATH">/usr</env>
         <env name="NETCDF_C_PATH">/usr</env>
